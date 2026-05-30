@@ -1,0 +1,147 @@
+/* ===== PWA SPLASH SCREEN FIX — Buzz Cafe =====
+   Add this to the VERY TOP of your index.css file
+*/
+
+/* Force cream background everywhere, prevent any black/dark flash */
+html {
+  background-color: #FDFCF8 !important;
+  height: 100%;
+}
+
+body {
+  background-color: #FDFCF8 !important;
+  min-height: 100vh;
+  overscroll-behavior-y: none;
+}
+
+/* PWA standalone mode fixes */
+@media all and (display-mode: standalone) {
+  html, body {
+    background-color: #FDFCF8 !important;
+  }
+}
+
+/* iOS specific */
+@supports (-webkit-touch-callout: none) {
+  html, body {
+    background-color: #FDFCF8 !important;
+  }
+}
+
+
+body { font-family: 'Inter', system-ui, sans-serif; padding-top: 80px; }
+    .font-display { font-family: 'Playfair Display', Georgia, serif; }
+
+    /* Smooth scroll */
+    html { scroll-behavior: smooth; }
+
+    /* Image hover zoom */
+    .img-zoom { transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+    .img-zoom:hover { transform: scale(1.05); }
+
+    /* Fade in animation */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up { animation: fadeUp 0.8s ease-out forwards; }
+    .delay-100 { animation-delay: 0.1s; }
+    .delay-200 { animation-delay: 0.2s; }
+    .delay-300 { animation-delay: 0.3s; }
+
+    /* Sticky mobile button */
+    .sticky-order {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      transform: translateY(100%);
+      transition: transform 0.3s ease;
+    }
+    .sticky-order.visible { transform: translateY(0); }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #FAF7F0; }
+    ::-webkit-scrollbar-thumb { background: #C4A77D; border-radius: 3px; }
+
+/* Loading Screen */
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: #FDFCF8;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+    #loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .loader-logo {
+      width: 80px;
+      height: 80px;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.1); opacity: 0.7; }
+    }
+    .loader-bar {
+      width: 120px;
+      height: 3px;
+      background: #EDE5D3;
+      border-radius: 3px;
+      margin-top: 24px;
+      overflow: hidden;
+    }
+    .loader-bar::after {
+      content: '';
+      display: block;
+      width: 40%;
+      height: 100%;
+      background: #C4A77D;
+      border-radius: 3px;
+      animation: loadSlide 1s ease-in-out infinite;
+    }
+    @keyframes loadSlide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(300%); }
+    }
+    .loader-text {
+      margin-top: 16px;
+      font-size: 13px;
+      color: #8B7348;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    /* Mobile menu smooth animation */
+    #mobile-menu {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease, opacity 0.35s ease;
+      opacity: 0;
+    }
+    #mobile-menu.open {
+      max-height: 400px;
+      opacity: 1;
+    }
+
+/* Loader fallback circle */
+.loader-fallback {
+  display: none;
+  width: 80px;
+  height: 80px;
+  background: #C4A77D;
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 36px;
+}

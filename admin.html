@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Admin — Cafe Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="assets/css/admin.css" rel="stylesheet">
+
+  <style>
+    /* ===== CRITICAL PATH CSS ===== */
+    /* Prevent login flash - hide everything until auth resolves */
+    #auth-loader {
+      position: fixed; inset: 0; z-index: 9999;
+      background: #f9fafb;
+      display: flex; align-items: center; justify-content: center;
+      transition: opacity 0.25s ease;
+    }
+    #auth-loader.hidden {
+      opacity: 0; pointer-events: none;
+    }
+
+    /* View states */
+    #login-view { display: none; }
+    #login-view.active { display: flex; }
+    #dashboard-view { display: none; }
+    #dashboard-view.active { display: block; }
+
+    /* Tab system */
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fadeIn 0.2s ease; }
+    .orders-sub-content { display: none; }
+    .orders-sub-content.active { display: block; animation: fadeIn 0.2s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Table fixes - ensure full width borders on mobile */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .table-wrap table {
+      min-width: 100%;
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    /* Compact density */
+    .compact-header { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .dense-table th, .dense-table td { padding: 0.5rem 0.75rem; }
+    .dense-card { padding: 0.75rem; }
+
+    /* Skeleton loading */
+    .skeleton {
+      background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+      background-size: 200% 100%;
+      animation: skeleton 1.5s infinite;
+      border-radius: 0.25rem;
+    }
+    @keyframes skeleton {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Notification dropdown */
+    .notif-dropdown {
+      position: absolute; right: 0; top: calc(100% + 0.5rem);
+      width: 20rem; max-height: 24rem; overflow-y: auto;
+      background: white; border-radius: 0.75rem; color: #111827;
+      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.15);
+      border: 1px solid #e5e7eb;
+      opacity: 0; visibility: hidden; transform: translateY(-4px);
+      transition: all 0.15s ease;
+      z-index: 50;
+    }
+    .notif-dropdown.show { opacity: 1; visibility: visible; transform: translateY(0); }
+    .notif-item { padding: 0.75rem 1rem; cursor: pointer; border-bottom: 1px solid #f3f4f6; transition: background 0.15s; color: #111827; }
+    .notif-item:hover { background: #f9fafb; }
+    .notif-item.unread { background: #fff7ed; }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(0,0,0,0.4); backdrop-filter: blur(2px);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease;
+      padding: 1rem;
+    }
+    .modal-overlay.active { opacity: 1; pointer-events: auto; }
+    .modal-box {
+      background: white; border-radius: 1rem;
+      width: 100%; max-width: 32rem; max-height: 90vh; overflow-y: auto;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15);
+      transform: scale(0.96) translateY(8px);
+      transition: transform 0.25s cubic-bezier(0.16,1,0.3,1);
+    }
+    .modal-overlay.active .modal-box { transform: scale(1) translateY(0); }
+
+    /* Outlet toggle */
+    .outlet-toggle { position: relative; display: inline-block; width: 2.5rem; height: 1.5rem; cursor: pointer; flex-shrink: 0; }
+    .outlet-toggle input { opacity: 0; width: 0; height: 0; }
+    .outlet-toggle-track { position: absolute; inset: 0; background: #e5e7eb; border-radius: 9999px; transition: 0.2s; }
+    .outlet-toggle input:checked + .outlet-toggle-track { background: #f97316; }
+    .outlet-toggle-track::after { content: ''; position: absolute; width: 1.25rem; height: 1.25rem; left: 0.125rem; bottom: 0.125rem; background: white; border-radius: 50%; transition: 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .outlet-toggle input:checked + .outlet-toggle-track::after { transform: translateX(1rem); }
+
+    /* Product photo thumb */
+    .product-photo-thumb { width: 2.5rem; height: 2.5rem; object-fit: cover; border-radius: 0.5rem; border: 1px solid #f3f4f6; background: #f9fafb; }
+
+    /* Toast */
+    #toast-container { position: fixed; top: 0.75rem; right: 0.75rem; z-index: 70; display: flex; flex-direction: column; gap: 0.5rem; pointer-events: none; }
+    .toast {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.625rem 1rem;
+      background: #1f2937; border-radius: 0.75rem; color: #f9fafb;
+      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+      border: 1px solid #f3f4f6;
+      font-size: 0.875rem;
+      transform: translateX(120%);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: auto; will-change: transform;
+    }
+    .toast.show { transform: translateX(0); }
+    .toast-error { background: #dc2626; border-left: 3px solid #991b1b; }
+    .toast-order { border-left: 3px solid #f97316; }
+    .toast-payment { border-left: 3px solid #3b82f6; }
+    .toast-review { border-left: 3px solid #f59e0b; }
+    .toast-outlet { border-left: 3px solid #10b981; }
+
+    /* Sticky sub-nav */
+    .sticky-sub {
+      position: sticky;
+      top: 73px;
+      z-index: 20;
+      background: #f9fafb;
+      padding-top: 0.5rem;
+    }
+
+    /* Smooth buttons */
+    button, select, input { transition: all 0.15s ease; }
+    button:active { transform: scale(0.97); }
+
+    /* Compact stats */
+    .stat-card { padding: 0.625rem; }
+
+    /* Mobile optimizations */
+    @media (max-width: 640px) {
+      .dense-table th, .dense-table td { padding: 0.5rem 0.5rem; font-size: 0.75rem; }
+      .stat-card { padding: 0.5rem; }
+      .stat-card p.text-xl { font-size: 1.125rem; }
+    }
+
+    /* Scrollbar styling */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+  </style>
+<base target="_blank">
+</head>
+<body class="bg-gray-50 text-gray-900 min-h-screen antialiased">
+
+  <!-- AUTH LOADER -->
+  <div id="auth-loader">
+    <div class="flex flex-col items-center gap-3">
+      <div class="w-10 h-10 border-4 border-orange-200 border-t-orange-600 rounded-full animate-spin"></div>
+      <p class="text-sm text-gray-500 font-medium">Loading portal...</p>
+    </div>
+  </div>
+
+  <!-- LOGIN -->
+  <div id="login-view" class="hidden min-h-screen items-center justify-center p-4 bg-gray-50">
+    <div class="bg-white p-8 rounded-2xl shadow-lg border border-gray-100 w-full max-w-md">
+      <div class="text-center mb-8">
+        <img src="image/logo.svg" alt="Buzz Cafe & Restaurant" class="w-20 h-20 mx-auto mb-4" loading="eager">
+        <h1 class="text-2xl font-bold text-gray-900">Buzz Cafe & Restaurant</h1>
+        <p class="text-gray-500 text-sm mt-1">Admin Panel</p>
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+          <input type="email" id="login-email" required
+            class="w-full border border-gray-200 rounded-lg px-4 py-3 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none transition bg-white"
+            placeholder="admin@yourcafe.com">
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+          <div class="relative">
+            <input type="password" id="login-password" required
+              class="w-full border border-gray-200 rounded-lg px-4 py-3 pr-12 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none transition bg-white"
+              placeholder="••••••••">
+            <button type="button" onclick="togglePassword()"
+              class="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600 transition"
+              aria-label="Show password">
+              <svg id="eye-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <svg id="eye-off-icon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <label class="flex items-center gap-2 text-sm text-gray-600 cursor-pointer select-none">
+            <input type="checkbox" id="remember-me"
+              class="rounded border-gray-300 text-orange-600 focus:ring-orange-500 h-4 w-4">
+            Remember me
+          </label>
+        </div>
+
+        <button type="submit"
+          class="w-full bg-gray-900 text-white py-3 rounded-lg font-semibold hover:bg-gray-800 transition shadow-sm">
+          Sign In
+        </button>
+      </form>
+
+      <p id="login-error" class="text-red-600 text-sm mt-4 hidden text-center"></p>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashboard-view">
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- Compact Header -->
+    <header class="bg-white border-b sticky top-0 z-40 compact-header">
+      <div class="max-w-7xl mx-auto px-4 py-2 flex justify-between items-center">
+        <div class="flex items-center gap-2">
+          <img src="image/logo.svg" alt="BuzzCafe Logo" class="w-8 h-8" loading="lazy">
+          <h1 class="font-bold text-sm sm:text-base">Admin Portal</h1>
+        </div>
+        <div class="flex items-center gap-3">
+          <!-- Notification Bell -->
+          <div class="relative" id="notif-wrapper">
+            <button onclick="toggleNotifDropdown(event)" class="relative p-2 rounded-lg hover:bg-gray-100 transition">
+              <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+              </svg>
+              <span id="notif-badge" class="absolute top-1 right-1 w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center hidden">0</span>
+            </button>
+            <!-- Notification Dropdown -->
+            <div id="notif-dropdown" class="notif-dropdown">
+              <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100">
+                <span class="font-semibold text-sm text-gray-900">Notifications</span>
+                <button onclick="clearAllNotifications()" class="text-xs text-orange-600 hover:text-orange-700 font-medium">Clear all</button>
+              </div>
+              <div id="notif-list">
+                <div class="px-4 py-8 text-center text-gray-400 text-sm">No notifications</div>
+              </div>
+            </div>
+          </div>
+
+          <span id="staff-email" class="text-xs sm:text-sm text-gray-500 hidden sm:inline max-w-[120px] truncate"></span>
+          <button onclick="logout()" class="text-xs sm:text-sm text-red-600 hover:text-red-700 font-medium px-2 py-1 rounded-lg hover:bg-red-50 transition">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Auto Schedule Banner (Compact) -->
+    <div class="bg-gradient-to-r from-orange-50 to-amber-50 border-b border-orange-100">
+      <div class="max-w-7xl mx-auto px-4 py-1.5 flex items-center justify-between">
+        <div class="flex items-center gap-1.5 text-xs text-orange-700">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span class="font-medium">Auto Schedule</span>
+          <span class="text-orange-400 hidden sm:inline">— Coming soon</span>
+        </div>
+        <div class="disabled-section flex items-center gap-2">
+          <span class="text-[11px] text-gray-400">Mon-Sun: 8:00 AM - 10:00 PM</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Navigation (Compact) -->
+    <div class="bg-white border-b sticky top-[41px] z-30">
+      <div class="max-w-7xl mx-auto px-4">
+        <nav class="flex gap-1 overflow-x-auto no-scrollbar">
+          <button onclick="switchMainTab('orders')" class="main-tab active px-3 sm:px-4 py-2 text-sm font-medium border-b-2 border-orange-600 text-orange-600 whitespace-nowrap" data-tab="orders">
+            📋 Orders
+          </button>
+          <button onclick="switchMainTab('custom-cakes')" class="main-tab px-3 sm:px-4 py-2 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 whitespace-nowrap" data-tab="custom-cakes">
+            🎂 Custom Cakes
+          </button>
+          <button onclick="switchMainTab('birthdays')" class="main-tab px-3 sm:px-4 py-2 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 whitespace-nowrap" data-tab="birthdays">
+            🎉 Birthdays
+          </button>
+          <button onclick="switchMainTab('reviews')" class="main-tab px-3 sm:px-4 py-2 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 whitespace-nowrap" data-tab="reviews">
+            ⭐ Reviews
+          </button>
+          <button onclick="switchMainTab('analytics')" class="main-tab px-3 sm:px-4 py-2 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 whitespace-nowrap" data-tab="analytics">
+            📊 Analytics
+          </button>
+          <button onclick="switchMainTab('portal')" class="main-tab px-3 sm:px-4 py-2 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 whitespace-nowrap" data-tab="portal">
+            🏪 Portal
+          </button>
+          <button onclick="switchMainTab('products')" class="main-tab px-3 sm:px-4 py-2 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 whitespace-nowrap" data-tab="products">
+            🛍️ Products
+          </button>
+          <button onclick="switchMainTab('tables')" class="main-tab px-3 sm:px-4 py-2 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 whitespace-nowrap" data-tab="tables">🪑 Tables</button>
+        </nav>
+      </div>
+    </div>
+
+    <main class="max-w-7xl mx-auto px-4 py-3">
+
+      <!-- ========== ORDERS TAB ========== -->
+      <div id="tab-orders" class="tab-content active">
+
+        <!-- Orders Sub-tabs + Search -->
+        <div class="flex flex-wrap gap-2 mb-3 border-b border-gray-200 pb-2 sticky-sub items-center">
+          <button onclick="switchOrdersSubTab('all')" class="orders-sub-tab active px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-orange-100 text-orange-700 whitespace-nowrap" data-subtab="all">
+            All Orders
+          </button>
+          <button onclick="switchOrdersSubTab('payments')" class="orders-sub-tab px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg text-gray-600 hover:bg-gray-100 whitespace-nowrap" data-subtab="payments">
+            Payments
+          </button>
+
+          <div class="ml-auto relative w-full sm:w-56 mt-2 sm:mt-0">
+            <svg class="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="orders-search" oninput="debouncedSearchOrders()" placeholder="Search orders..." class="w-full pl-8 pr-3 py-1.5 border border-gray-200 rounded-lg text-xs sm:text-sm focus:ring-2 focus:ring-orange-500 outline-none bg-white">
+          </div>
+        </div>
+
+        <!-- Stats (Compact) -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+          <div class="bg-white stat-card rounded-lg border shadow-sm">
+            <p class="text-gray-400 text-[10px] uppercase font-semibold tracking-wider">Today</p>
+            <p id="stat-today" class="text-lg sm:text-xl font-bold">0</p>
+          </div>
+          <div class="bg-white stat-card rounded-lg border shadow-sm">
+            <p class="text-gray-400 text-[10px] uppercase font-semibold tracking-wider">Pending</p>
+            <p id="stat-pending" class="text-lg sm:text-xl font-bold text-orange-600">0</p>
+          </div>
+          <div class="bg-white stat-card rounded-lg border shadow-sm">
+            <p class="text-gray-400 text-[10px] uppercase font-semibold tracking-wider">Preparing</p>
+            <p id="stat-preparing" class="text-lg sm:text-xl font-bold text-blue-600">0</p>
+          </div>
+          <div class="bg-white stat-card rounded-lg border shadow-sm">
+            <p class="text-gray-400 text-[10px] uppercase font-semibold tracking-wider">Revenue</p>
+            <p id="stat-revenue" class="text-lg sm:text-xl font-bold text-green-600">Nu. 0</p>
+          </div>
+        </div>
+
+        <!-- All Orders Sub-tab -->
+        <div id="orders-sub-all" class="orders-sub-content active">
+          <!-- Filters -->
+          <div class="flex flex-wrap gap-1.5 mb-2">
+            <button onclick="filterOrders('all')" class="filter-btn active px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-medium bg-gray-900 text-white" data-filter="all">All</button>
+            <button onclick="filterOrders('pending')" class="filter-btn px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-medium bg-white border text-gray-700" data-filter="pending">Pending</button>
+            <button onclick="filterOrders('confirmed')" class="filter-btn px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-medium bg-white border text-gray-700" data-filter="confirmed">Confirmed</button>
+            <button onclick="filterOrders('preparing')" class="filter-btn px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-medium bg-white border text-gray-700" data-filter="preparing">Preparing</button>
+            <button onclick="filterOrders('ready')" class="filter-btn px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-medium bg-white border text-gray-700" data-filter="ready">Ready</button>
+            <button onclick="filterOrders('completed')" class="filter-btn px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-medium bg-white border text-gray-700" data-filter="completed">Completed</button>
+            <button onclick="filterOrders('table')" class="filter-btn px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-medium bg-white border text-gray-700" data-filter="table">Table</button>
+          </div>
+
+          <!-- Orders Table -->
+          <div class="bg-white rounded-xl border shadow-sm overflow-hidden">
+            <div class="table-wrap">
+              <table class="w-full text-sm text-left dense-table">
+                <thead class="bg-gray-50 border-b text-[11px] uppercase text-gray-500 font-semibold tracking-wider">
+                  <tr>
+                    <th class="px-3 py-2">Order #</th>
+                    <th class="px-3 py-2">Customer</th>
+                    <th class="px-3 py-2">Items</th>
+                    <th class="px-3 py-2">Total</th>
+                    <th class="px-3 py-2">Status</th>
+                    <th class="px-3 py-2">Time</th>
+                    <th class="px-3 py-2 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="orders-table" class="divide-y divide-gray-100">
+                  <tr><td colspan="7" class="px-4 py-6">${skeletonRows(3,7)}</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payments Sub-tab -->
+        <div id="orders-sub-payments" class="orders-sub-content">
+          <div class="bg-white rounded-xl border shadow-sm overflow-hidden">
+            <div class="table-wrap">
+              <table class="w-full text-sm text-left dense-table">
+                <thead class="bg-gray-50 border-b text-[11px] uppercase text-gray-500 font-semibold tracking-wider">
+                  <tr>
+                    <th class="px-3 py-2">Order #</th>
+                    <th class="px-3 py-2">Customer</th>
+                    <th class="px-3 py-2">Amount</th>
+                    <th class="px-3 py-2">Method</th>
+                    <th class="px-3 py-2">Status</th>
+                    <th class="px-3 py-2">Screenshot</th>
+                    <th class="px-3 py-2">Time</th>
+                  </tr>
+                </thead>
+                <tbody id="payments-table" class="divide-y divide-gray-100">
+                  <tr><td colspan="7" class="px-4 py-6">${skeletonRows(3,7)}</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- ========== CUSTOM CAKES TAB - DEMO ONLY ========== -->
+      <div id="tab-custom-cakes" class="tab-content">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+          <div class="bg-white stat-card rounded-lg border shadow-sm">
+            <p class="text-gray-400 text-[10px] uppercase font-semibold tracking-wider">Cake Orders</p>
+            <p class="text-lg sm:text-xl font-bold">7</p>
+          </div>
+          <div class="bg-white stat-card rounded-lg border shadow-sm">
+            <p class="text-gray-400 text-[10px] uppercase font-semibold tracking-wider">Pending Quote</p>
+            <p class="text-lg sm:text-xl font-bold text-orange-600">3</p>
+          </div>
+          <div class="bg-white stat-card rounded-lg border shadow-sm">
+            <p class="text-gray-400 text-[10px] uppercase font-semibold tracking-wider">Confirmed</p>
+            <p class="text-lg sm:text-xl font-bold text-green-600">4</p>
+          </div>
+          <div class="bg-white stat-card rounded-lg border shadow-sm">
+            <p class="text-gray-400 text-[10px] uppercase font-semibold tracking-wider">High Difficulty</p>
+            <p class="text-lg sm:text-xl font-bold text-red-600">1</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border shadow-sm p-3 mb-3">
+          <div class="flex flex-wrap gap-2 items-center justify-between">
+            <div>
+              <h2 class="font-bold text-gray-900 text-base">Custom Cake Orders</h2>
+              <p class="text-xs text-gray-500 mt-1">Demo view: later this will connect to real custom cake orders from the customer website.</p>
+            </div>
+            <div class="flex gap-2">
+              <input placeholder="Search cake orders..." class="border border-gray-200 rounded-lg px-3 py-2 text-xs sm:text-sm focus:ring-2 focus:ring-orange-500 outline-none bg-white">
+              <button class="px-3 py-2 rounded-lg bg-gray-900 text-white text-xs font-semibold hover:bg-gray-800">Export</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border shadow-sm overflow-hidden mb-3">
+          <div class="table-wrap">
+            <table class="w-full text-sm text-left dense-table">
+              <thead class="bg-gray-50 border-b text-[11px] uppercase text-gray-500 font-semibold tracking-wider">
+                <tr>
+                  <th class="px-3 py-2">Order #</th>
+                  <th class="px-3 py-2">Customer</th>
+                  <th class="px-3 py-2">Cake Design</th>
+                  <th class="px-3 py-2">Budget / Estimate</th>
+                  <th class="px-3 py-2">Difficulty</th>
+                  <th class="px-3 py-2">Status</th>
+                  <th class="px-3 py-2 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                <tr class="hover:bg-gray-50">
+                  <td class="px-3 py-2 font-semibold">#CK-1021</td>
+                  <td class="px-3 py-2"><div class="font-semibold">Sonam Choden</div><div class="text-xs text-gray-500">17771234</div></td>
+                  <td class="px-3 py-2">
+                    <div class="font-medium">Pink Hello Kitty Birthday Cake</div>
+                    <div class="text-xs text-gray-500">Birthday · Round · 2 Tiers · Macarons, Name Topper</div>
+                    <div class="text-xs text-gray-500 mt-1">Message: Happy Birthday Lhamo</div>
+                  </td>
+                  <td class="px-3 py-2"><div>Nu. 2,000 - 3,500</div><div class="text-xs text-gray-500">AI Estimate: Nu. 3,200 - 4,500</div></td>
+                  <td class="px-3 py-2"><span class="px-2 py-1 rounded-full text-xs font-bold bg-orange-50 text-orange-700">Medium</span></td>
+                  <td class="px-3 py-2"><span class="px-2 py-1 rounded-full text-xs font-bold bg-yellow-50 text-yellow-700">Pending Quote</span></td>
+                  <td class="px-3 py-2 text-right"><button onclick="alert('Demo: Final quote panel will open here.')" class="px-3 py-1.5 bg-gray-900 text-white rounded-lg text-xs font-semibold">Quote</button></td>
+                </tr>
+
+                <tr class="hover:bg-gray-50">
+                  <td class="px-3 py-2 font-semibold">#CK-1022</td>
+                  <td class="px-3 py-2"><div class="font-semibold">Karma Dorji</div><div class="text-xs text-gray-500">17114567</div></td>
+                  <td class="px-3 py-2">
+                    <div class="font-medium">TikTok Music Theme Cake</div>
+                    <div class="text-xs text-gray-500">Birthday · Square · 1 Tier · Edible Print, Chocolate Drip</div>
+                    <div class="text-xs text-gray-500 mt-1">Message: Happy 18th Birthday</div>
+                  </td>
+                  <td class="px-3 py-2"><div>Nu. 3,500 - 6,000</div><div class="text-xs text-gray-500">AI Estimate: Nu. 4,200 - 5,500</div></td>
+                  <td class="px-3 py-2"><span class="px-2 py-1 rounded-full text-xs font-bold bg-orange-50 text-orange-700">Medium</span></td>
+                  <td class="px-3 py-2"><span class="px-2 py-1 rounded-full text-xs font-bold bg-green-50 text-green-700">Confirmed</span></td>
+                  <td class="px-3 py-2 text-right"><button onclick="alert('Demo: Production checklist will open here.')" class="px-3 py-1.5 bg-gray-900 text-white rounded-lg text-xs font-semibold">View</button></td>
+                </tr>
+
+                <tr class="hover:bg-gray-50">
+                  <td class="px-3 py-2 font-semibold">#CK-1023</td>
+                  <td class="px-3 py-2"><div class="font-semibold">Pema Lhamo</div><div class="text-xs text-gray-500">17669888</div></td>
+                  <td class="px-3 py-2">
+                    <div class="font-medium">Luxury Gold Anniversary Cake</div>
+                    <div class="text-xs text-gray-500">Anniversary · Round · 3 Tiers · Gold Touch, Flowers</div>
+                    <div class="text-xs text-gray-500 mt-1">Message: Happy Anniversary</div>
+                  </td>
+                  <td class="px-3 py-2"><div>Nu. 6,000+</div><div class="text-xs text-gray-500">AI Estimate: Nu. 8,000 - 11,500</div></td>
+                  <td class="px-3 py-2"><span class="px-2 py-1 rounded-full text-xs font-bold bg-red-50 text-red-700">High</span></td>
+                  <td class="px-3 py-2"><span class="px-2 py-1 rounded-full text-xs font-bold bg-yellow-50 text-yellow-700">Needs Confirmation</span></td>
+                  <td class="px-3 py-2 text-right"><button onclick="alert('Demo: Call customer and confirm design feasibility.')" class="px-3 py-1.5 bg-gray-900 text-white rounded-lg text-xs font-semibold">Review</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border shadow-sm p-3">
+          <h3 class="font-semibold text-gray-900 text-sm mb-2">Custom Cake Workflow</h3>
+          <div class="grid sm:grid-cols-4 gap-2">
+            <div class="border rounded-xl p-3 bg-gray-50">
+              <p class="font-bold text-sm">1. Customer Designs</p>
+              <p class="text-xs text-gray-500 mt-1">Customer uses cake designer and AI assistant.</p>
+            </div>
+            <div class="border rounded-xl p-3 bg-gray-50">
+              <p class="font-bold text-sm">2. Admin Reviews</p>
+              <p class="text-xs text-gray-500 mt-1">BuzzCafe checks feasibility and ingredients.</p>
+            </div>
+            <div class="border rounded-xl p-3 bg-gray-50">
+              <p class="font-bold text-sm">3. Quote Sent</p>
+              <p class="text-xs text-gray-500 mt-1">Admin confirms final price and advance payment.</p>
+            </div>
+            <div class="border rounded-xl p-3 bg-gray-50">
+              <p class="font-bold text-sm">4. Production</p>
+              <p class="text-xs text-gray-500 mt-1">Order moves to confirmed, preparing and ready.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- ========== BIRTHDAYS TAB - DEMO ONLY ========== -->
+      <div id="tab-birthdays" class="tab-content">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+          <div class="bg-white stat-card rounded-lg border shadow-sm"><p class="text-gray-400 text-[10px] uppercase font-semibold tracking-wider">Total Customers</p><p class="text-lg sm:text-xl font-bold">128</p></div>
+          <div class="bg-white stat-card rounded-lg border shadow-sm"><p class="text-gray-400 text-[10px] uppercase font-semibold tracking-wider">Today</p><p class="text-lg sm:text-xl font-bold text-red-600">2</p></div>
+          <div class="bg-white stat-card rounded-lg border shadow-sm"><p class="text-gray-400 text-[10px] uppercase font-semibold tracking-wider">Next 7 Days</p><p class="text-lg sm:text-xl font-bold text-orange-600">6</p></div>
+          <div class="bg-white stat-card rounded-lg border shadow-sm"><p class="text-gray-400 text-[10px] uppercase font-semibold tracking-wider">This Month</p><p class="text-lg sm:text-xl font-bold text-green-600">18</p></div>
+        </div>
+
+        <div class="bg-red-50 border border-red-100 rounded-xl p-3 mb-3">
+          <p class="font-bold text-red-700 text-sm">🎉 Birthday alert</p>
+          <p class="text-sm text-red-600 mt-1">2 customers have birthdays today. Send them wishes and invite them to celebrate at BuzzCafe.</p>
+        </div>
+
+        <div class="bg-white rounded-xl border shadow-sm p-3 mb-3">
+          <div class="flex flex-wrap gap-2 items-center justify-between">
+            <div>
+              <h2 class="font-bold text-gray-900 text-base">Customer Birthday Reminders</h2>
+              <p class="text-xs text-gray-500 mt-1">Demo view: later this will connect to customer birthday records.</p>
+            </div>
+            <div class="flex gap-2">
+              <input placeholder="Search customers..." class="border border-gray-200 rounded-lg px-3 py-2 text-xs sm:text-sm focus:ring-2 focus:ring-orange-500 outline-none bg-white">
+              <button class="px-3 py-2 rounded-lg bg-gray-900 text-white text-xs font-semibold hover:bg-gray-800">Export</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border shadow-sm overflow-hidden mb-3">
+          <div class="table-wrap">
+            <table class="w-full text-sm text-left dense-table">
+              <thead class="bg-gray-50 border-b text-[11px] uppercase text-gray-500 font-semibold tracking-wider">
+                <tr><th class="px-3 py-2">Customer</th><th class="px-3 py-2">Phone</th><th class="px-3 py-2">Birthday</th><th class="px-3 py-2">Status</th><th class="px-3 py-2">Suggested Message</th><th class="px-3 py-2 text-right">Action</th></tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                <tr class="hover:bg-gray-50">
+                  <td class="px-3 py-2"><div class="font-semibold">Sonam Choden</div><div class="text-xs text-gray-500">Regular customer</div></td>
+                  <td class="px-3 py-2">17771234</td>
+                  <td class="px-3 py-2">Today</td>
+                  <td class="px-3 py-2"><span class="px-2 py-1 rounded-full text-xs font-bold bg-red-50 text-red-700">Today 🎉</span></td>
+                  <td class="px-3 py-2 max-w-xs text-xs text-gray-600">Happy Birthday Sonam! Do visit BuzzCafe outlets for the celebration or order your custom cake online :)</td>
+                  <td class="px-3 py-2 text-right"><a target="_blank" href="https://wa.me/97517771234?text=Happy%20Birthday%20Sonam!%20%F0%9F%8E%89%20Do%20visit%20BuzzCafe%20outlets%20for%20your%20celebration%20or%20order%20your%20custom%20cake%20online%20%3A)" class="inline-flex px-3 py-1.5 bg-green-600 text-white rounded-lg text-xs font-semibold hover:bg-green-700">WhatsApp</a></td>
+                </tr>
+                <tr class="hover:bg-gray-50">
+                  <td class="px-3 py-2"><div class="font-semibold">Karma Dorji</div><div class="text-xs text-gray-500">Cake customer</div></td>
+                  <td class="px-3 py-2">17114567</td>
+                  <td class="px-3 py-2">Today</td>
+                  <td class="px-3 py-2"><span class="px-2 py-1 rounded-full text-xs font-bold bg-red-50 text-red-700">Today 🎉</span></td>
+                  <td class="px-3 py-2 max-w-xs text-xs text-gray-600">Happy Birthday Karma! Celebrate your special day with BuzzCafe and try our custom cake designer.</td>
+                  <td class="px-3 py-2 text-right"><a target="_blank" href="https://wa.me/97517114567?text=Happy%20Birthday%20Karma!%20%F0%9F%8E%89%20Celebrate%20your%20special%20day%20with%20BuzzCafe%20and%20try%20our%20custom%20cake%20designer." class="inline-flex px-3 py-1.5 bg-green-600 text-white rounded-lg text-xs font-semibold hover:bg-green-700">WhatsApp</a></td>
+                </tr>
+                <tr class="hover:bg-gray-50">
+                  <td class="px-3 py-2"><div class="font-semibold">Pema Lhamo</div><div class="text-xs text-gray-500">Upcoming birthday</div></td>
+                  <td class="px-3 py-2">17669888</td>
+                  <td class="px-3 py-2">In 3 days</td>
+                  <td class="px-3 py-2"><span class="px-2 py-1 rounded-full text-xs font-bold bg-orange-50 text-orange-700">3 days</span></td>
+                  <td class="px-3 py-2 max-w-xs text-xs text-gray-600">Your birthday is coming up! Pre-order your custom cake from BuzzCafe and celebrate with us.</td>
+                  <td class="px-3 py-2 text-right"><a target="_blank" href="https://wa.me/97517669888?text=Your%20birthday%20is%20coming%20up!%20%F0%9F%8E%82%20Pre-order%20your%20custom%20cake%20from%20BuzzCafe%20and%20celebrate%20with%20us." class="inline-flex px-3 py-1.5 bg-green-600 text-white rounded-lg text-xs font-semibold hover:bg-green-700">WhatsApp</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== REVIEWS TAB ========== -->
+      <div id="tab-reviews" class="tab-content">
+
+        <!-- Stats Row -->
+        <div class="grid grid-cols-3 gap-2 mb-3">
+          <div class="bg-white stat-card rounded-lg border shadow-sm">
+            <p class="text-gray-400 text-[10px] uppercase font-semibold tracking-wider">Total Reviews</p>
+            <p id="stat-total-reviews" class="text-lg sm:text-xl font-bold">0</p>
+          </div>
+          <div class="bg-white stat-card rounded-lg border shadow-sm">
+            <p class="text-gray-400 text-[10px] uppercase font-semibold tracking-wider">Pending</p>
+            <p id="stat-pending-reviews" class="text-lg sm:text-xl font-bold text-orange-600">0</p>
+          </div>
+          <div class="bg-white stat-card rounded-lg border shadow-sm">
+            <p class="text-gray-400 text-[10px] uppercase font-semibold tracking-wider">Avg Rating</p>
+            <p id="stat-avg-rating" class="text-lg sm:text-xl font-bold text-amber-500">0.0</p>
+          </div>
+        </div>
+
+        <!-- Filter Tabs + Search -->
+        <div class="flex flex-wrap gap-2 mb-3 border-b border-gray-200 pb-2 items-center">
+          <button onclick="filterReviews('all')" class="review-filter active px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-orange-100 text-orange-700" data-filter="all">All</button>
+          <button onclick="filterReviews('pending')" class="review-filter px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg text-gray-600 hover:bg-gray-100" data-filter="pending">Pending</button>
+          <button onclick="filterReviews('approved')" class="review-filter px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg text-gray-600 hover:bg-gray-100" data-filter="approved">Approved</button>
+
+          <div class="ml-auto relative w-full sm:w-56 mt-2 sm:mt-0">
+            <svg class="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="reviews-search" oninput="debouncedSearchReviews()" placeholder="Search reviews..." class="w-full pl-8 pr-3 py-1.5 border border-gray-200 rounded-lg text-xs sm:text-sm focus:ring-2 focus:ring-orange-500 outline-none bg-white">
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border shadow-sm overflow-hidden">
+          <div class="table-wrap">
+            <table class="w-full text-sm text-left dense-table">
+              <thead class="bg-gray-50 border-b text-[11px] uppercase text-gray-500 font-semibold tracking-wider">
+                <tr>
+                  <th class="px-3 py-2">Reviewer</th>
+                  <th class="px-3 py-2">Rating</th>
+                  <th class="px-3 py-2">Comment</th>
+                  <th class="px-3 py-2">Submitted</th>
+                  <th class="px-3 py-2">Status</th>
+                  <th class="px-3 py-2 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="reviews-table" class="divide-y divide-gray-100">
+                <tr><td colspan="6" class="px-4 py-6">${skeletonRows(3,6)}</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== ANALYTICS TAB ========== -->
+      <div id="tab-analytics" class="tab-content">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3">
+          <div class="bg-white stat-card rounded-lg border shadow-sm">
+            <p class="text-gray-400 text-[10px] uppercase font-semibold tracking-wider">Orders (This Month)</p>
+            <p id="analytics-orders" class="text-xl sm:text-2xl font-bold mt-1">0</p>
+          </div>
+          <div class="bg-white stat-card rounded-lg border shadow-sm">
+            <p class="text-gray-400 text-[10px] uppercase font-semibold tracking-wider">Revenue (This Month)</p>
+            <p id="analytics-revenue" class="text-xl sm:text-2xl font-bold mt-1 text-green-600">Nu. 0</p>
+          </div>
+          <div class="bg-white stat-card rounded-lg border shadow-sm">
+            <p class="text-gray-400 text-[10px] uppercase font-semibold tracking-wider">Avg. Rating</p>
+            <p id="analytics-rating" class="text-xl sm:text-2xl font-bold mt-1 text-amber-500">0.0</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border shadow-sm p-3">
+          <h3 class="font-semibold text-gray-900 mb-2 text-sm">Top Selling Items</h3>
+          <div id="analytics-top-items" class="space-y-1">
+            <div class="skeleton h-8 w-full"></div>
+            <div class="skeleton h-8 w-3/4"></div>
+            <div class="skeleton h-8 w-5/6"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== PORTAL TAB ========== -->
+      <div id="tab-portal" class="tab-content">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+
+          <!-- Outlet Control Cards -->
+          <div class="lg:col-span-2">
+            <h3 class="font-semibold text-gray-900 mb-2 text-sm">Store Control</h3>
+            <div id="outlets-control-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              <div class="skeleton h-24 w-full rounded-xl"></div>
+              <div class="skeleton h-24 w-full rounded-xl"></div>
+            </div>
+          </div>
+
+          <!-- Auto Schedule (Disabled) -->
+          <div class="bg-white rounded-xl border shadow-sm p-3">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-semibold text-gray-900 text-sm">Auto Schedule</h3>
+              <span class="text-[10px] bg-gray-100 text-gray-400 px-2 py-0.5 rounded-full">Coming Soon</span>
+            </div>
+            <div class="disabled-section space-y-3 opacity-60">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="text-xs text-gray-500">Opening Time</label>
+                  <input type="time" disabled value="08:00" class="w-full mt-1 px-3 py-2 border border-gray-200 rounded-lg text-sm bg-gray-50">
+                </div>
+                <div>
+                  <label class="text-xs text-gray-500">Closing Time</label>
+                  <input type="time" disabled value="22:00" class="w-full mt-1 px-3 py-2 border border-gray-200 rounded-lg text-sm bg-gray-50">
+                </div>
+              </div>
+              <div>
+                <label class="text-xs text-gray-500">Active Days</label>
+                <div class="flex gap-2 mt-1 flex-wrap">
+                  <label class="flex items-center gap-1 text-xs text-gray-400"><input type="checkbox" disabled checked class="rounded"> Mon</label>
+                  <label class="flex items-center gap-1 text-xs text-gray-400"><input type="checkbox" disabled checked class="rounded"> Tue</label>
+                  <label class="flex items-center gap-1 text-xs text-gray-400"><input type="checkbox" disabled checked class="rounded"> Wed</label>
+                  <label class="flex items-center gap-1 text-xs text-gray-400"><input type="checkbox" disabled checked class="rounded"> Thu</label>
+                  <label class="flex items-center gap-1 text-xs text-gray-400"><input type="checkbox" disabled checked class="rounded"> Fri</label>
+                  <label class="flex items-center gap-1 text-xs text-gray-400"><input type="checkbox" disabled checked class="rounded"> Sat</label>
+                  <label class="flex items-center gap-1 text-xs text-gray-400"><input type="checkbox" disabled checked class="rounded"> Sun</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Outlet Info -->
+          <div class="bg-white rounded-xl border shadow-sm p-3">
+            <h3 class="font-semibold text-gray-900 mb-2 text-sm">Outlet Details</h3>
+            <div id="portal-outlet-info" class="text-sm text-gray-600 space-y-2">
+              <div class="skeleton h-4 w-full"></div>
+              <div class="skeleton h-4 w-3/4"></div>
+              <div class="skeleton h-4 w-5/6"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== PRODUCTS TAB ========== -->
+      <div id="tab-products" class="tab-content">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+
+          <!-- Product Form -->
+          <div class="lg:col-span-1 bg-white rounded-xl border shadow-sm p-3 h-fit">
+            <h3 class="font-semibold text-gray-900 mb-2 text-sm" id="product-form-title">Add New Product</h3>
+            <form id="product-form" onsubmit="handleProductSubmit(event)" class="space-y-2.5">
+              <input type="hidden" id="product-id">
+              <div>
+                <label class="block text-xs font-medium text-gray-700 mb-0.5">Product Name *</label>
+                <input type="text" id="product-name" required class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-orange-500 outline-none bg-white">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-gray-700 mb-0.5">Category *</label>
+                <select id="product-category" required class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-orange-500 outline-none bg-white">
+                  <option value="">Select category...</option>
+                </select>
+                <div class="mt-1.5 space-y-1.5">
+                  <select id="new-category-parent" class="w-full border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-orange-500 outline-none bg-white">
+                    <option value="">Top Level (New Section)</option>
+                  </select>
+                  <div class="flex gap-2">
+                    <input type="text" id="new-category" placeholder="New category name..." class="flex-1 border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-orange-500 outline-none bg-white">
+                    <button type="button" onclick="addCategory()" class="px-3 py-1.5 bg-gray-900 text-white rounded-lg text-xs font-medium hover:bg-gray-800">Add</button>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-gray-700 mb-0.5">Outlet *</label>
+                <select id="product-outlet" required class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-orange-500 outline-none bg-white">
+                  <option value="">Select outlet...</option>
+                </select>
+                <label id="all-outlets-wrapper" class="flex items-center gap-2 mt-1.5 text-xs text-gray-600 cursor-pointer select-none">
+                  <input type="checkbox" id="apply-all-outlets" onchange="toggleOutletRequired()" class="rounded text-orange-600 focus:ring-orange-500 border-gray-300">
+                  <span class="font-medium">Add to all outlets at once</span>
+                </label>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-gray-700 mb-0.5">Price (Nu.) *</label>
+                <input type="number" id="product-price" required min="0" step="0.01" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-orange-500 outline-none bg-white">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-gray-700 mb-0.5">Description</label>
+                <textarea id="product-description" rows="2" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-orange-500 outline-none resize-none bg-white"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-gray-700 mb-0.5">Photo</label>
+                <input type="file" id="product-photo" accept="image/*" onchange="previewPhoto()" class="w-full text-xs text-gray-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100">
+                <div id="photo-preview" class="mt-2 hidden">
+                  <div class="relative">
+                    <img src="" alt="Preview" class="w-full h-28 object-cover rounded-lg border border-gray-200" loading="lazy">
+                    <button type="button" onclick="removePhoto()" class="absolute top-2 right-2 bg-white/90 backdrop-blur text-red-500 p-1 rounded-md shadow-sm hover:bg-white text-xs font-medium">Remove</button>
+                  </div>
+                </div>
+                <div id="photo-upload-area" class="mt-2 hidden"></div>
+              </div>
+              <div class="flex gap-2 pt-1">
+                <button type="submit" id="product-submit-btn" class="flex-1 bg-gray-900 text-white py-2 rounded-lg font-semibold text-sm hover:bg-gray-800 transition shadow-sm">Save Product</button>
+                <button type="button" id="product-cancel-btn" onclick="resetProductForm()" class="hidden px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50">Cancel</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Products List -->
+          <div class="lg:col-span-2 bg-white rounded-xl border shadow-sm p-3">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-semibold text-gray-900 text-sm">All Products</h3>
+              <span class="text-xs text-gray-400" id="products-count">0 products</span>
+            </div>
+
+            <!-- Category Filter + Search -->
+            <div class="flex flex-wrap gap-1.5 mb-2 items-center" id="category-filters-row">
+              <div class="flex flex-wrap gap-1.5 flex-1" id="category-filters">
+                <button onclick="filterProducts('all')" class="cat-filter active px-2.5 py-1 rounded-lg text-[11px] font-medium bg-gray-900 text-white" data-cat="all">All</button>
+              </div>
+              <div class="relative w-full sm:w-48 mt-1 sm:mt-0">
+                <svg class="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="products-search" oninput="debouncedSearchProducts()" placeholder="Search products..." class="w-full pl-8 pr-3 py-1.5 border border-gray-200 rounded-lg text-xs sm:text-sm focus:ring-2 focus:ring-orange-500 outline-none bg-white">
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="w-full text-sm text-left dense-table">
+                <thead class="bg-gray-50 border-b text-[11px] uppercase text-gray-500 font-semibold tracking-wider">
+                  <tr>
+                    <th class="px-3 py-2">Photo</th>
+                    <th class="px-3 py-2">Name</th>
+                    <th class="px-3 py-2">Category</th>
+                    <th class="px-3 py-2">Price</th>
+                    <th class="px-3 py-2">Status</th>
+                    <th class="px-3 py-2 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="products-table" class="divide-y divide-gray-100">
+                  <tr><td colspan="6" class="px-4 py-6">${skeletonRows(3,6)}</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== TABLES TAB ========== -->
+      <div id="tab-tables" class="tab-content">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+          <!-- Add Table Form -->
+          <div class="lg:col-span-1 bg-white rounded-xl border shadow-sm p-3 h-fit">
+            <h3 class="font-semibold text-gray-900 mb-2 text-sm">Add Table</h3>
+            <form onsubmit="handleTableSubmit(event)" class="space-y-2.5">
+              <div>
+                <label class="block text-xs font-medium text-gray-700 mb-0.5">Table Number *</label>
+                <input type="text" id="table-number" required placeholder="e.g. 12, A-5" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-orange-500 outline-none bg-white">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-gray-700 mb-0.5">Section</label>
+                <input type="text" id="table-section" placeholder="e.g. Patio, Main Floor" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-orange-500 outline-none bg-white">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-gray-700 mb-0.5">Outlet *</label>
+                <select id="table-outlet" required class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-orange-500 outline-none bg-white">
+                  <option value="">Select outlet...</option>
+                </select>
+              </div>
+              <button type="submit" class="w-full bg-gray-900 text-white py-2.5 rounded-lg font-semibold text-sm hover:bg-gray-800 transition shadow-sm">Add Table</button>
+            </form>
+          </div>
+
+          <!-- Tables List -->
+          <div class="lg:col-span-2 bg-white rounded-xl border shadow-sm p-3">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-semibold text-gray-900 text-sm">All Tables</h3>
+              <span class="text-xs text-gray-400" id="tables-count">0 tables</span>
+            </div>
+            <div id="tables-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+              <div class="skeleton h-32 w-full rounded-xl col-span-full"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Sessions -->
+        <div class="mt-3 bg-white rounded-xl border shadow-sm p-3">
+          <h3 class="font-semibold text-gray-900 mb-2 text-sm">Active Table Sessions</h3>
+          <div id="active-sessions-list" class="space-y-2">
+            <div class="skeleton h-12 w-full rounded-lg"></div>
+            <div class="skeleton h-12 w-full rounded-lg"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Order Detail Modal -->
+  <div id="order-modal" class="modal-overlay" onclick="if(event.target===this)closeOrderModal()">
+    <div class="modal-box">
+      <div class="flex items-center justify-between p-4 border-b border-gray-100">
+        <div>
+          <h3 class="font-bold text-lg text-gray-900" id="modal-order-title">Order Details</h3>
+          <p class="text-xs text-gray-500 mt-0.5" id="modal-order-time"></p>
+        </div>
+        <button onclick="closeOrderModal()" class="p-2 hover:bg-gray-100 rounded-lg transition">
+          <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-4 space-y-3" id="modal-order-content">
+        <!-- Dynamic content -->
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/admin.js"></script>
+
+  <script>
+    // Demo tabs patch. Keeps existing admin.js logic, only adds frontend demo tabs.
+    const existingSwitchMainTabDemo = window.switchMainTab;
+    window.switchMainTab = function(tab) {
+      if (typeof existingSwitchMainTabDemo === 'function') {
+        try { existingSwitchMainTabDemo(tab); } catch(e) {}
+      }
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.main-tab').forEach(btn => {
+        btn.classList.remove('active','border-orange-600','text-orange-600');
+        btn.classList.add('border-transparent','text-gray-500');
+      });
+      const target = document.getElementById('tab-' + tab);
+      if (target) target.classList.add('active');
+      const activeBtn = document.querySelector(`.main-tab[data-tab="${tab}"]`);
+      if (activeBtn) {
+        activeBtn.classList.add('active','border-orange-600','text-orange-600');
+        activeBtn.classList.remove('border-transparent','text-gray-500');
+      }
+    };
+  </script>
+
+  <script>
+    // Inline helper for skeletons before admin.js loads
+    function skeletonRows(rows, cols) {
+      let html = '<table class="w-full"><tbody>';
+      for (let i=0;i<rows;i++) {
+        html += '<tr>';
+        for (let j=0;j<cols;j++) html += '<td class="px-3 py-2"><div class="skeleton h-4 w-full"></div></td>';
+        html += '</tr>';
+      }
+      html += '</tbody></table>';
+      return html;
+    }
+  </script>
+</body>
+</html>

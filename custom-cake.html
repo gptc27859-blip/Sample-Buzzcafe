@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BuzzCafe — Custom Cake Designer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    *{box-sizing:border-box}
+    body{font-family:Inter,Arial,sans-serif;background:#fff7f7;color:#1A1A1A;margin:0}
+    .wrap{max-width:1180px;margin:0 auto;padding:18px 14px 90px}
+    .top{position:sticky;top:0;z-index:20;background:rgba(255,247,247,.95);backdrop-filter:blur(12px);border-bottom:1px solid #ffe4e6}
+    .card{background:#fff;border:1px solid #ffe4e6;border-radius:24px;box-shadow:0 14px 40px rgba(210,17,44,.08)}
+    label{font-size:13px;font-weight:900;color:#374151;margin-bottom:7px;display:block}
+    .field{width:100%;border:1px solid #e5e7eb;border-radius:14px;padding:13px 14px;font-weight:700;outline:none;background:white}
+    .field:focus{border-color:#D2112C;box-shadow:0 0 0 4px rgba(210,17,44,.08)}
+    .btn{border:0;border-radius:15px;padding:14px 18px;font-weight:900;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+    .btn-red{background:#D2112C;color:white}
+    .btn-dark{background:#1A1A1A;color:white}
+    .btn-light{background:#fff;border:1px solid #fecdd3;color:#D2112C}
+    .pill{border:1px solid #fecdd3;background:#fff;border-radius:999px;padding:10px 14px;font-weight:800;font-size:13px;cursor:pointer}
+    .pill.active{background:#D2112C;color:#fff;border-color:#D2112C}
+    .small{font-size:12px;color:#6B7280;font-weight:700}
+    .preview-cake{width:250px;height:250px;border-radius:50%;margin:auto;position:relative;background:var(--cake-main,#f9a8d4);box-shadow:inset 0 -28px 0 rgba(0,0,0,.08),0 18px 40px rgba(0,0,0,.16)}
+    .preview-cake.square{border-radius:34px}
+    .preview-cake.heart{clip-path: polygon(50% 92%, 9% 54%, 4% 27%, 21% 9%, 41% 17%, 50% 31%, 59% 17%, 79% 9%, 96% 27%, 91% 54%)}
+    .drip{position:absolute;left:0;right:0;top:36px;height:36px;background:var(--drip,#5b2c18);border-radius:999px}
+    .drip:after{content:"";position:absolute;left:30px;top:24px;width:18px;height:52px;background:var(--drip,#5b2c18);border-radius:0 0 20px 20px;box-shadow:62px 0 0 var(--drip,#5b2c18),126px 0 0 var(--drip,#5b2c18),178px 0 0 var(--drip,#5b2c18)}
+    .cream{position:absolute;left:20px;right:20px;bottom:22px;display:flex;justify-content:space-around}
+    .cream span{width:24px;height:24px;background:rgba(255,255,255,.9);border-radius:50% 50% 45% 45%;transform:rotate(45deg)}
+    .topper{position:absolute;top:-32px;left:50%;transform:translateX(-50%);background:#111827;color:#fbbf24;border-radius:50%;width:78px;height:78px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;font-size:12px;border:4px solid #fbbf24}
+    .message{position:absolute;left:42px;right:42px;top:105px;background:rgba(255,255,255,.9);border-radius:999px;padding:8px;text-align:center;font-weight:900;font-size:12px;color:#111827}
+    .chat{height:320px;overflow:auto;background:#fff;border:1px solid #ffe4e6;border-radius:18px;padding:12px}
+    .bubble{max-width:88%;padding:10px 12px;border-radius:16px;margin:8px 0;font-size:14px;line-height:1.45}
+    .bot{background:#fff1f2;border:1px solid #fecdd3}
+    .user{background:#D2112C;color:#fff;margin-left:auto}
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div class="wrap" style="padding-bottom:14px;">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <a href="menu.html" class="btn btn-light" style="padding:10px 13px;">← Menu</a>
+          <div>
+            <h1 class="text-2xl md:text-3xl font-black">🎂 Custom Cake Designer</h1>
+            <p class="small">Design birthday, anniversary, drip, cartoon, theme and cupcake cakes.</p>
+          </div>
+        </div>
+        <a href="cart.html" class="btn btn-dark">Cart</a>
+      </div>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <div class="grid lg:grid-cols-2 gap-5">
+      <section class="card p-5">
+        <h2 class="text-xl font-black mb-1">1. Cake Details</h2>
+        <p class="small mb-5">Select the design details. Buzz AI will also suggest a practical cake based on Buzz Cafe capability.</p>
+
+        <div class="grid md:grid-cols-2 gap-4">
+          <div>
+            <label>Occasion</label>
+            <select id="occasion" class="field">
+              <option>Birthday</option><option>Anniversary</option><option>Wedding</option><option>Baby Shower</option><option>Graduation</option><option>Corporate Event</option><option>Farewell</option><option>Other</option>
+            </select>
+          </div>
+          <div>
+            <label>Theme</label>
+            <select id="theme" class="field">
+              <option>Minimalist</option><option>Hello Kitty</option><option>TikTok / Music</option><option>Rainbow / Unicorn</option><option>Football</option><option>Princess</option><option>Floral</option><option>Luxury Gold</option><option>Chocolate Drip</option><option>Custom</option>
+            </select>
+          </div>
+          <div>
+            <label>Shape</label>
+            <select id="shape" class="field">
+              <option>Round</option><option>Square</option><option>Heart</option>
+            </select>
+          </div>
+          <div>
+            <label>Cake Type</label>
+            <select id="cakeType" class="field">
+              <option>Buttercream</option><option>Drip Cake</option><option>Semi Fondant</option><option>Photo Cake</option><option>Cupcake Set</option><option>Tier Cake</option>
+            </select>
+          </div>
+          <div>
+            <label>Size / Servings</label>
+            <select id="size" class="field">
+              <option>Small - 8 to 10 people</option><option selected>Medium - 15 to 20 people</option><option>Large - 25 to 35 people</option><option>Extra Large - 40+ people</option>
+            </select>
+          </div>
+          <div>
+            <label>Tiers</label>
+            <select id="tiers" class="field">
+              <option>1 Tier</option><option>2 Tiers</option><option>3 Tiers</option>
+            </select>
+          </div>
+          <div>
+            <label>Main Colour</label>
+            <input id="mainColor" type="color" class="field" value="#f9a8d4">
+          </div>
+          <div>
+            <label>Drip / Accent Colour</label>
+            <input id="accentColor" type="color" class="field" value="#5b2c18">
+          </div>
+        </div>
+
+        <div class="mt-5">
+          <label>Decorations</label>
+          <div class="flex flex-wrap gap-2" id="decorations">
+            <button type="button" class="pill active" data-value="Chocolate drip">Chocolate drip</button>
+            <button type="button" class="pill active" data-value="Cream piping">Cream piping</button>
+            <button type="button" class="pill" data-value="Acrylic topper">Acrylic topper</button>
+            <button type="button" class="pill" data-value="Name topper">Name topper</button>
+            <button type="button" class="pill" data-value="Edible print">Edible print</button>
+            <button type="button" class="pill" data-value="Macarons">Macarons</button>
+            <button type="button" class="pill" data-value="Cupcakes">Cupcakes</button>
+            <button type="button" class="pill" data-value="Fondant characters">Fondant characters</button>
+            <button type="button" class="pill" data-value="Gold touch">Gold touch</button>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-4 mt-5">
+          <div>
+            <label>Text on Cake</label>
+            <input id="cakeMessage" class="field" placeholder="Happy Birthday Sonam">
+          </div>
+          <div>
+            <label>Budget Range</label>
+            <select id="budget" class="field">
+              <option>Nu. 1000 - 2000</option><option selected>Nu. 2000 - 3500</option><option>Nu. 3500 - 6000</option><option>Nu. 6000+</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mt-5">
+          <label>Upload Inspiration Photo</label>
+          <input id="referenceImage" type="file" accept="image/*" class="field">
+          <p class="small mt-2">Real upload needs Supabase Storage later. For now, order details go to cart.</p>
+        </div>
+      </section>
+
+      <section class="card p-5">
+        <h2 class="text-xl font-black mb-1">2. Live Cake Preview</h2>
+        <p class="small mb-5">Simple visual preview. Final design will be confirmed by Buzz Cafe.</p>
+        <div class="bg-gradient-to-br from-rose-50 to-orange-50 rounded-3xl p-8">
+          <div id="cakePreview" class="preview-cake">
+            <div id="cakeTopper" class="topper">Buzz<br>Cake</div>
+            <div id="cakeDrip" class="drip"></div>
+            <div id="cakeMsg" class="message">Your Message</div>
+            <div class="cream"><span></span><span></span><span></span><span></span><span></span></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 mt-5">
+          <div class="card p-4" style="box-shadow:none;">
+            <p class="small">Estimated Price</p>
+            <p id="priceEstimate" class="text-2xl font-black text-red-600">Nu. 2,500 - 3,500</p>
+          </div>
+          <div class="card p-4" style="box-shadow:none;">
+            <p class="small">Difficulty</p>
+            <p id="difficulty" class="text-2xl font-black">Medium</p>
+          </div>
+        </div>
+
+        <button id="addToCartBtn" class="btn btn-red w-full mt-5">Add Custom Cake to Cart</button>
+      </section>
+    </div>
+
+    <section class="card p-5 mt-5">
+      <h2 class="text-xl font-black mb-1">🤖 Buzz AI Cake Assistant</h2>
+      <p class="small mb-4">Describe the cake. The assistant will convert your idea into a practical Buzz Cafe design.</p>
+      <div class="grid lg:grid-cols-2 gap-4">
+        <div>
+          <div id="chatBox" class="chat">
+            <div class="bubble bot">Hi! Tell me occasion, theme, people count, colours and budget. Example: “Pink Hello Kitty cake for 20 people with cupcakes, budget Nu. 3500.”</div>
+          </div>
+          <div class="flex gap-2 mt-3">
+            <input id="aiPrompt" class="field" placeholder="Describe your dream cake...">
+            <button id="askAiBtn" class="btn btn-dark">Ask</button>
+          </div>
+        </div>
+        <div class="bg-rose-50 rounded-3xl p-5 border border-rose-100">
+          <h3 class="font-black text-lg mb-2">Buzz Cafe Capability Guide</h3>
+          <ul class="space-y-2 text-sm font-bold text-gray-700">
+            <li>✅ Buttercream piping, drip cakes, birthday and anniversary cakes</li>
+            <li>✅ Hello Kitty, TikTok/music, rainbow, simple cartoon themes</li>
+            <li>✅ Cupcake sets, acrylic toppers, name toppers, edible prints</li>
+            <li>⚠️ 2-3 tier cakes possible, but confirm lead time</li>
+            <li>⚠️ Complex fondant sculptures should be checked manually</li>
+            <li>❌ Very large 5+ tier or hyper-realistic cakes need manual confirmation</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const idsToWatch = ["occasion","theme","shape","cakeType","size","tiers","mainColor","accentColor","cakeMessage","budget"];
+  idsToWatch.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener("input", updatePreview);
+      el.addEventListener("change", updatePreview);
+    }
+  });
+
+  document.querySelectorAll("#decorations .pill").forEach(btn => {
+    btn.addEventListener("click", function () {
+      this.classList.toggle("active");
+      updatePreview();
+    });
+  });
+
+  document.getElementById("askAiBtn").addEventListener("click", runCakeAI);
+  document.getElementById("aiPrompt").addEventListener("keydown", function(e){
+    if(e.key === "Enter") runCakeAI();
+  });
+  document.getElementById("addToCartBtn").addEventListener("click", addCustomCakeToCart);
+
+  updatePreview();
+});
+
+function getSelectedDecorations(){
+  return Array.from(document.querySelectorAll("#decorations .pill.active")).map(x => x.dataset.value);
+}
+
+function updatePreview(){
+  const cake = document.getElementById("cakePreview");
+  const shape = document.getElementById("shape").value;
+  const main = document.getElementById("mainColor").value;
+  const accent = document.getElementById("accentColor").value;
+  const msg = document.getElementById("cakeMessage").value || "Your Message";
+  const theme = document.getElementById("theme").value;
+  const type = document.getElementById("cakeType").value;
+
+  cake.classList.remove("square","heart");
+  if(shape === "Square") cake.classList.add("square");
+  if(shape === "Heart") cake.classList.add("heart");
+
+  cake.style.setProperty("--cake-main", main);
+  cake.style.setProperty("--drip", accent);
+  document.getElementById("cakeMsg").textContent = msg.slice(0,32);
+
+  let topper = "Buzz<br>Cake";
+  if(theme.includes("TikTok")) topper = "TikTok<br>Queen";
+  if(theme.includes("Hello")) topper = "Hello<br>Kitty";
+  if(theme.includes("Luxury")) topper = "Gold<br>Topper";
+  if(theme.includes("Rainbow")) topper = "Rainbow<br>Cake";
+  document.getElementById("cakeTopper").innerHTML = topper;
+
+  const showDrip = type.includes("Drip") || getSelectedDecorations().includes("Chocolate drip");
+  document.getElementById("cakeDrip").style.display = showDrip ? "block" : "none";
+
+  updateEstimate();
+}
+
+function updateEstimate(){
+  const size = document.getElementById("size").value;
+  const tiers = document.getElementById("tiers").value;
+  const type = document.getElementById("cakeType").value;
+  const decos = getSelectedDecorations();
+
+  let low = 1200, high = 2000, difficulty = "Easy";
+
+  if(size.includes("Medium")) { low += 800; high += 1200; difficulty = "Medium"; }
+  if(size.includes("Large")) { low += 1700; high += 2800; difficulty = "Medium"; }
+  if(size.includes("Extra")) { low += 3500; high += 5200; difficulty = "High"; }
+
+  if(tiers.includes("2")) { low += 1500; high += 2500; difficulty = "High"; }
+  if(tiers.includes("3")) { low += 3500; high += 5500; difficulty = "Very High"; }
+
+  if(type.includes("Fondant")) { low += 700; high += 1500; }
+  if(type.includes("Photo")) { low += 400; high += 800; }
+  if(type.includes("Cupcake")) { low += 700; high += 1800; }
+
+  if(decos.includes("Macarons")) { low += 500; high += 900; }
+  if(decos.includes("Cupcakes")) { low += 700; high += 1800; }
+  if(decos.includes("Fondant characters")) { low += 900; high += 2200; difficulty = "High"; }
+  if(decos.includes("Gold touch")) { low += 300; high += 700; }
+  if(decos.includes("Acrylic topper")) { low += 300; high += 800; }
+  if(decos.includes("Edible print")) { low += 400; high += 900; }
+
+  document.getElementById("priceEstimate").textContent = "Nu. " + low.toLocaleString() + " - " + high.toLocaleString();
+  document.getElementById("difficulty").textContent = difficulty;
+}
+
+function addBubble(text, type){
+  const box = document.getElementById("chatBox");
+  const div = document.createElement("div");
+  div.className = "bubble " + type;
+  div.innerHTML = text.replace(/\n/g, "<br>");
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function runCakeAI(){
+  const input = document.getElementById("aiPrompt");
+  const text = input.value.trim();
+  if(!text) return;
+
+  addBubble(text, "user");
+  input.value = "";
+
+  const t = text.toLowerCase();
+  let theme = "Minimalist";
+  let occasion = "Birthday";
+  let type = "Buttercream";
+  let tiers = "1 Tier";
+  let size = "Medium - 15 to 20 people";
+
+  if(t.includes("hello kitty") || t.includes("kitty")) theme = "Hello Kitty";
+  if(t.includes("tiktok") || t.includes("music") || t.includes("song")) theme = "TikTok / Music";
+  if(t.includes("rainbow") || t.includes("unicorn")) theme = "Rainbow / Unicorn";
+  if(t.includes("football")) theme = "Football";
+  if(t.includes("princess")) theme = "Princess";
+  if(t.includes("floral") || t.includes("flower")) theme = "Floral";
+  if(t.includes("luxury") || t.includes("gold")) theme = "Luxury Gold";
+  if(t.includes("chocolate") || t.includes("drip")) theme = "Chocolate Drip";
+
+  if(t.includes("anniversary")) occasion = "Anniversary";
+  if(t.includes("wedding")) occasion = "Wedding";
+  if(t.includes("baby")) occasion = "Baby Shower";
+  if(t.includes("graduation")) occasion = "Graduation";
+
+  if(t.includes("drip") || t.includes("chocolate")) type = "Drip Cake";
+  if(t.includes("photo")) type = "Photo Cake";
+  if(t.includes("fondant")) type = "Semi Fondant";
+  if(t.includes("cupcake")) type = "Cupcake Set";
+  if(t.includes("tier")) type = "Tier Cake";
+
+  if(t.includes("2 tier") || t.includes("two tier")) tiers = "2 Tiers";
+  if(t.includes("3 tier") || t.includes("three tier")) tiers = "3 Tiers";
+
+  if(t.includes("8 people") || t.includes("10 people") || t.includes("small")) size = "Small - 8 to 10 people";
+  if(t.includes("25") || t.includes("30") || t.includes("large")) size = "Large - 25 to 35 people";
+  if(t.includes("40") || t.includes("50") || t.includes("100") || t.includes("extra")) size = "Extra Large - 40+ people";
+
+  document.getElementById("theme").value = theme;
+  document.getElementById("occasion").value = occasion;
+  document.getElementById("cakeType").value = type;
+  document.getElementById("tiers").value = tiers;
+  document.getElementById("size").value = size;
+
+  if(t.includes("pink")) document.getElementById("mainColor").value = "#f9a8d4";
+  if(t.includes("blue")) document.getElementById("mainColor").value = "#93c5fd";
+  if(t.includes("black")) document.getElementById("mainColor").value = "#111827";
+  if(t.includes("red")) document.getElementById("mainColor").value = "#ef4444";
+  if(t.includes("white")) document.getElementById("mainColor").value = "#fff7ed";
+
+  if(t.includes("cupcake")) activateDecoration("Cupcakes");
+  if(t.includes("macaron")) activateDecoration("Macarons");
+  if(t.includes("topper")) activateDecoration("Acrylic topper");
+  if(t.includes("name")) activateDecoration("Name topper");
+  if(t.includes("gold")) activateDecoration("Gold touch");
+  if(t.includes("photo")) activateDecoration("Edible print");
+  if(t.includes("fondant")) activateDecoration("Fondant characters");
+
+  updatePreview();
+
+  const feasibility = tiers === "3 Tiers" || getSelectedDecorations().includes("Fondant characters")
+    ? "Needs bakery confirmation"
+    : "Likely within Buzz Cafe capacity";
+
+  const reply =
+    "Recommended Buzz Cafe Design:\n\n" +
+    "Occasion: <b>" + occasion + "</b>\n" +
+    "Theme: <b>" + theme + "</b>\n" +
+    "Cake Type: <b>" + type + "</b>\n" +
+    "Size: <b>" + size + "</b>\n" +
+    "Tiers: <b>" + tiers + "</b>\n" +
+    "Decorations: <b>" + getSelectedDecorations().join(", ") + "</b>\n\n" +
+    "Feasibility: <b>" + feasibility + "</b>\n" +
+    "Estimated Price: <b>" + document.getElementById("priceEstimate").textContent + "</b>";
+
+  addBubble(reply, "bot");
+}
+
+function activateDecoration(name){
+  document.querySelectorAll("#decorations .pill").forEach(btn => {
+    if(btn.dataset.value === name) btn.classList.add("active");
+  });
+}
+
+function addCustomCakeToCart(){
+  const item = {
+    id: "custom-cake-" + Date.now(),
+    name: "Custom Designed Cake",
+    price: 1,
+    qty: 1,
+    quantity: 1,
+    image_url: "",
+    is_custom_cake: true,
+   custom_note: "Final cake price to be confirmed by Buzz Cafe. Nu. 1 is placeholder only.",
+    cake_design: {
+      occasion: document.getElementById("occasion").value,
+      theme: document.getElementById("theme").value,
+      shape: document.getElementById("shape").value,
+      cakeType: document.getElementById("cakeType").value,
+      size: document.getElementById("size").value,
+      tiers: document.getElementById("tiers").value,
+      mainColor: document.getElementById("mainColor").value,
+      accentColor: document.getElementById("accentColor").value,
+      decorations: getSelectedDecorations(),
+      message: document.getElementById("cakeMessage").value,
+      budget: document.getElementById("budget").value,
+      estimate: document.getElementById("priceEstimate").textContent,
+      difficulty: document.getElementById("difficulty").textContent
+    }
+  };
+
+  const existing = JSON.parse(localStorage.getItem("cart") || "[]");
+  existing.push(item);
+  localStorage.setItem("cart", JSON.stringify(existing));
+  alert("Custom cake added to cart. Buzz Cafe will confirm final price and design.");
+  window.location.href = "cart.html";
+}
+</script>
+</body>
+</html>

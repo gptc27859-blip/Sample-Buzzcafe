@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- ===== PWA & META TAGS (Paste this into your <head>, replacing the existing meta block) ===== -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+<meta name="theme-color" content="#C4A77D">
+<meta name="msapplication-TileColor" content="#C4A77D">
+<meta name="msapplication-navbutton-color" content="#C4A77D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Buzz Cafe">
+<meta name="application-name" content="Buzz Cafe">
+<meta name="format-detection" content="telephone=yes">
+
+<!-- SEO -->
+<title>Buzz Cafe | Artisan Coffee, Smoothies & Custom Cakes in Phuentsholing</title>
+<meta name="description" content="Handcrafted coffee, fresh smoothies, wood-fired pizza, gourmet burgers & custom cakes. Two locations in Phuentsholing. Order online or visit us today.">
+<meta name="keywords" content="cafe, coffee shop, Phuentsholing, artisan coffee, custom cakes, smoothies, pizza, burgers, order online">
+<meta name="author" content="Buzz Cafe">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://cafetest3.vercel.app/">
+
+<!-- Open Graph / Facebook -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cafetest3.vercel.app/">
+<meta property="og:title" content="Buzz Cafe | Artisan Coffee & Kitchen">
+<meta property="og:description" content="Handcrafted coffee, fresh smoothies, and custom cakes made with love. Two locations across the city.">
+<meta property="og:image" content="https://cafetest3.vercel.app/image/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="Buzz Cafe">
+<meta property="og:locale" content="en_US">
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:url" content="https://cafetest3.vercel.app/">
+<meta name="twitter:title" content="Buzz Cafe | Artisan Coffee & Kitchen">
+<meta name="twitter:description" content="Handcrafted coffee, fresh smoothies, and custom cakes made with love. Two locations across the city.">
+<meta name="twitter:image" content="https://cafetest3.vercel.app/image/og-image.jpg">
+
+<!-- PWA Manifest & Icons -->
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/image/logo-192.png">
+<link rel="apple-touch-icon" sizes="152x152" href="/image/logo-152.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/image/logo-180.png">
+<link rel="apple-touch-icon" sizes="192x192" href="/image/logo-192.png">
+<link rel="apple-touch-icon" sizes="512x512" href="/image/logo-512.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/image/logo-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/image/logo-16.png">
+<link rel="mask-icon" href="/image/logo-mask.svg" color="#C4A77D">
+
+<!-- Preconnect for performance -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.tailwindcss.com">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="dns-prefetch" href="https://mzkbjfcdagomqirfsjld.supabase.co">
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<!-- Styles -->
+<link rel="stylesheet" href="/assets/css/index.css">
+
+<!-- Tailwind Config -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          cream: {
+            50: '#FDFCF8', 100: '#FAF7F0', 200: '#F5F0E4', 300: '#EDE5D3',
+            400: '#E0D4BC', 500: '#C4A77D', 600: '#A68B5B', 700: '#8B7348',
+            800: '#6B5A3A', 900: '#4A3D28',
+          },
+          espresso: {
+            50: '#F5F0EB', 100: '#E8DDD3', 200: '#D4C4B0', 300: '#BFA68A',
+            400: '#A88B6A', 500: '#8B6F4E', 600: '#6B5238', 700: '#4A3826',
+            800: '#332618', 900: '#1A130C',
+          }
+        },
+        fontFamily: {
+          display: ['"Playfair Display"', 'Georgia', 'serif'],
+          body: ['"Inter"', 'system-ui', 'sans-serif'],
+        }
+      }
+    }
+  }
+</script>
+
+<!-- No base target blank - handled per-link -->
+</head>
+<body class="bg-cream-50 text-espresso-900 antialiased">
+
+  <!-- Loading Screen -->
+  <div id="loader">
+    <img src="/image/logo.svg" alt="Buzz Cafe" class="loader-logo" onerror="this.style.display='none'; document.querySelector('.loader-fallback').style.display='flex'">
+    <div class="loader-fallback">☕</div>
+    <div class="loader-bar"></div>
+    <p class="loader-text">Loading</p>
+  </div>
+
+  <!-- Navigation -->
+<nav class="fixed top-0 left-0 w-full z-50 bg-white/95 backdrop-blur-md shadow-sm">
+    <div class="max-w-7xl mx-auto px-6 py-3 flex justify-between items-center">
+      <!-- Logo -->
+      <a href="index.html" class="flex items-center">
+        <img src="image/logo.svg"
+             alt="Buzz Cafe"
+             class="h-20 w-auto object-contain">
+             Buzz Cafe
+      </a>
+
+      <!-- Desktop Nav -->
+      <div class="hidden md:flex items-center gap-10 text-sm font-medium tracking-wide">
+        <a href="index.html" class="text-espresso-900 font-semibold border-b-2 border-orange-600 pb-1">Home</a>
+        <a href="menu.html" class="text-espresso-700 hover:text-espresso-900 hover:border-b-2 hover:border-cream-500 pb-1 transition">Menu</a>
+        <a href="track.html" class="text-espresso-700 hover:text-espresso-900 hover:border-b-2 hover:border-cream-500 pb-1 transition">Track Order</a>
+        <a href="#about" class="text-espresso-700 hover:text-espresso-900 hover:border-b-2 hover:border-cream-500 pb-1 transition">Our Story</a>
+        <a href="#locations" class="text-espresso-700 hover:text-espresso-900 hover:border-b-2 hover:border-cream-500 pb-1 transition">Locations</a>
+        <a href="order.html" class="bg-orange-600 text-white px-5 py-2.5 rounded-full hover:bg-orange-700 transition text-sm font-semibold tracking-wide shadow-md">
+          ORDER ONLINE NOW
+        </a>
+      </div>
+
+      <!-- Mobile Menu Button -->
+      <button id="mobile-menu-btn" class="md:hidden text-espresso-900 p-2" aria-label="Menu" aria-expanded="false">
+        <svg id="menu-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+        <svg id="menu-icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="md:hidden bg-white border-t border-cream-200 shadow-lg">
+      <div class="px-6 py-4 space-y-1">
+        <a href="index.html" class="block text-espresso-900 font-semibold py-3 border-b border-cream-100">Home</a>
+        <a href="menu.html" class="block text-espresso-700 py-3 border-b border-cream-100">Menu</a>
+        <a href="track.html" class="block text-espresso-700 py-3 border-b border-cream-100">Track Order</a>
+        <a href="#about" class="block text-espresso-700 py-3 border-b border-cream-100">Our Story</a>
+        <a href="#locations" class="block text-espresso-700 py-3 border-b border-cream-100">Locations</a>
+        <a href="order.html" class="block bg-orange-600 text-white text-center py-3 rounded-xl font-semibold mt-3 shadow-md">Order Now</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="relative min-h-screen flex items-center justify-center overflow-hidden">
+    <div class="absolute inset-0">
+      <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1920&q=80" alt="Coffee shop interior" class="w-full h-full object-cover">
+      <div class="absolute inset-0 bg-gradient-to-b from-espresso-900/60 via-espresso-900/40 to-cream-50"></div>
+    </div>
+    <div class="relative z-10 text-center px-6 max-w-4xl mx-auto pt-20">
+      <p class="text-cream-300 text-sm md:text-base tracking-[0.3em] uppercase font-medium mb-6">Est. 2020 • Artisan Coffee & Kitchen</p>
+      <h1 class="font-display text-5xl md:text-7xl lg:text-8xl text-white font-medium leading-[0.95] mb-8">
+        Where Every<br><span class="italic text-cream-200">Sip</span> Tells a Story
+      </h1>
+      <p class="text-cream-200 text-lg md:text-xl max-w-xl mx-auto mb-10 font-light leading-relaxed">
+        Handcrafted coffee, fresh smoothies, and custom cakes made with love at two locations across the city.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="order.html" class="bg-cream-100 text-espresso-900 px-10 py-4 rounded-full font-semibold hover:bg-white transition shadow-lg text-sm tracking-wide">Order Online</a>
+        <a href="menu.html" class="border border-cream-300/50 text-cream-100 px-10 py-4 rounded-full font-medium hover:bg-cream-100/10 transition text-sm tracking-wide">View Menu</a>
+      </div>
+    </div>
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 text-cream-300 animate-bounce">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+    </div>
+  </header>
+
+  <!-- Featured Categories -->
+  <section id="menu" class="py-24 px-6 bg-cream-50">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-16">
+        <p class="text-cream-600 text-sm tracking-[0.2em] uppercase font-medium mb-3">Our Offerings</p>
+        <h2 class="font-display text-4xl md:text-5xl text-espresso-900 font-medium">Crafted with <span class="italic text-cream-600">Passion</span></h2>
+      </div>
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="group relative overflow-hidden rounded-2xl aspect-[4/5] cursor-pointer">
+          <img src="https://images.unsplash.com/photo-1498804103079-a6351b050096?w=800&q=80" alt="Artisan Coffee" class="w-full h-full object-cover img-zoom">
+          <div class="absolute inset-0 bg-gradient-to-t from-espresso-900/80 via-transparent to-transparent"></div>
+          <div class="absolute bottom-0 left-0 right-0 p-8">
+            <p class="text-cream-300 text-xs tracking-widest uppercase mb-2">Signature</p>
+            <h3 class="font-display text-3xl text-white font-medium mb-2">Artisan Coffee</h3>
+            <p class="text-cream-200 text-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300">Single-origin beans, hand-pulled espresso, velvety lattes</p>
+          </div>
+        </div>
+        <div class="group relative overflow-hidden rounded-2xl aspect-[4/5] cursor-pointer">
+          <img src="https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?w=800&q=80" alt="Fresh Smoothies" class="w-full h-full object-cover img-zoom">
+          <div class="absolute inset-0 bg-gradient-to-t from-espresso-900/80 via-transparent to-transparent"></div>
+          <div class="absolute bottom-0 left-0 right-0 p-8">
+            <p class="text-cream-300 text-xs tracking-widest uppercase mb-2">Fresh</p>
+            <h3 class="font-display text-3xl text-white font-medium mb-2">Smoothies</h3>
+            <p class="text-cream-200 text-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300">Real fruits, no syrups. Refreshing blends for every mood</p>
+          </div>
+        </div>
+        <div class="group relative overflow-hidden rounded-2xl aspect-[4/5] cursor-pointer">
+          <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800&q=80" alt="Wood-fired Pizza" class="w-full h-full object-cover img-zoom">
+          <div class="absolute inset-0 bg-gradient-to-t from-espresso-900/80 via-transparent to-transparent"></div>
+          <div class="absolute bottom-0 left-0 right-0 p-8">
+            <p class="text-cream-300 text-xs tracking-widest uppercase mb-2">Hot & Fresh</p>
+            <h3 class="font-display text-3xl text-white font-medium mb-2">Pizza</h3>
+            <p class="text-cream-200 text-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300">Hand-tossed dough, premium toppings, baked to perfection</p>
+          </div>
+        </div>
+        <div class="group relative overflow-hidden rounded-2xl aspect-[4/5] cursor-pointer">
+          <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&q=80" alt="Gourmet Burgers" class="w-full h-full object-cover img-zoom">
+          <div class="absolute inset-0 bg-gradient-to-t from-espresso-900/80 via-transparent to-transparent"></div>
+          <div class="absolute bottom-0 left-0 right-0 p-8">
+            <p class="text-cream-300 text-xs tracking-widest uppercase mb-2">Hearty</p>
+            <h3 class="font-display text-3xl text-white font-medium mb-2">Burgers</h3>
+            <p class="text-cream-200 text-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300">Juicy patties, fresh buns, house-made sauces</p>
+          </div>
+        </div>
+        <div class="group relative overflow-hidden rounded-2xl aspect-[4/5] cursor-pointer md:col-span-2 lg:col-span-1">
+          <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=800&q=80" alt="Custom Cakes" class="w-full h-full object-cover img-zoom">
+          <div class="absolute inset-0 bg-gradient-to-t from-espresso-900/80 via-transparent to-transparent"></div>
+          <div class="absolute bottom-0 left-0 right-0 p-8">
+            <p class="text-cream-300 text-xs tracking-widest uppercase mb-2">Made to Order</p>
+            <h3 class="font-display text-3xl text-white font-medium mb-2">Custom Cakes</h3>
+            <p class="text-cream-200 text-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300">Birthdays, anniversaries, celebrations. Your design, our craft</p>
+          </div>
+        </div>
+      </div>
+      <div class="text-center mt-12">
+        <a href="menu.html" class="inline-flex items-center gap-2 text-espresso-700 font-medium hover:text-espresso-900 transition border-b border-cream-500 pb-1">View Full Menu <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section id="about" class="py-24 bg-cream-100">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="grid lg:grid-cols-2 gap-16 items-center">
+        <div class="relative">
+          <div class="aspect-[3/4] rounded-2xl overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=800&q=80" alt="Cafe interior" class="w-full h-full object-cover">
+          </div>
+          <div class="absolute -bottom-6 -right-6 bg-white p-6 rounded-xl shadow-lg max-w-xs hidden md:block">
+            <p class="font-display text-2xl text-espresso-800 italic">"Every cup is a conversation"</p>
+            <p class="text-cream-600 text-sm mt-2">— Our Philosophy</p>
+          </div>
+        </div>
+        <div>
+          <p class="text-cream-600 text-sm tracking-[0.2em] uppercase font-medium mb-4">Our Story</p>
+          <h2 class="font-display text-4xl md:text-5xl text-espresso-900 font-medium mb-6 leading-tight">From a Small Corner<br>to Your <span class="italic text-cream-600">Neighborhood</span></h2>
+          <div class="space-y-4 text-espresso-700 leading-relaxed">
+            <p>What started as a tiny espresso bar with three stools and a dream has grown into two beloved locations across the city. We still roast our own beans, bake our own bread, and hand-craft every drink that leaves our counter.</p>
+            <p>Our custom cakes have become the talk of every celebration — from first birthdays to golden anniversaries. Each one is designed with you, baked by us, and remembered by everyone who takes a bite.</p>
+            <p>Two outlets. One commitment: fresh ingredients, zero shortcuts, and a warm welcome every time you walk through our doors.</p>
+          </div>
+          <div class="flex gap-8 mt-10">
+            <div><p class="font-display text-4xl text-espresso-900">2</p><p class="text-cream-600 text-sm">Locations</p></div>
+            <div><p class="font-display text-4xl text-espresso-900">50+</p><p class="text-cream-600 text-sm">Menu Items</p></div>
+            <div><p class="font-display text-4xl text-espresso-900">6K+</p><p class="text-cream-600 text-sm">Happy Customers</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<!-- Reviews -->
+<section id="reviews" class="py-24 bg-cream-50">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center mb-16">
+      <p class="text-cream-600 text-sm tracking-[0.2em] uppercase font-medium mb-3">Testimonials</p>
+      <h2 class="font-display text-4xl md:text-5xl text-espresso-900 font-medium">What Our <span class="italic text-cream-600">Guests</span> Say</h2>
+    </div>
+
+    <!-- Write Review Button -->
+    <div class="text-center mb-10">
+      <button id="open-review-modal" class="inline-flex items-center gap-2 bg-orange-600 text-white px-8 py-3 rounded-full font-semibold hover:bg-orange-700 transition shadow-md text-sm tracking-wide">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+        Write a Review
+      </button>
+    </div>
+
+    <!-- Reviews Grid -->
+    <div id="reviews-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="col-span-full text-center py-12">
+        <div class="inline-block w-8 h-8 border-2 border-cream-400 border-t-orange-600 rounded-full animate-spin"></div>
+        <p class="text-cream-600 mt-4 text-sm">Loading reviews...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Review Modal -->
+  <div id="review-modal" class="fixed inset-0 z-[60] hidden">
+    <div class="absolute inset-0 bg-espresso-900/60 backdrop-blur-sm" id="review-modal-overlay"></div>
+    <div class="absolute inset-0 flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 relative animate-[fadeIn_0.2s_ease-out]">
+        <button id="close-review-modal" class="absolute top-4 right-4 text-cream-500 hover:text-espresso-900 transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+        <h3 class="font-display text-2xl text-espresso-900 mb-1">Write a Review</h3>
+        <p class="text-cream-600 text-sm mb-6">Share your Buzz Cafe experience</p>
+        
+        <form id="review-form" class="space-y-4">
+       <!-- FIX -->
+<div>
+  <label class="block text-sm font-medium text-espresso-800 mb-1">Your Name</label>
+  <input type="text" id="review-name" required class="...">
+</div>
+<div>
+  <label class="block text-sm font-medium text-espresso-800 mb-1">Order Number <span class="text-cream-500 font-normal">(optional)</span></label>
+  <input type="text" id="review-order-id" class="...">
+  <p class="text-cream-500 text-xs mt-1">Find this on your receipt. Leave blank to submit as guest.</p>
+</div>
+          <div>
+            <label class="block text-sm font-medium text-espresso-800 mb-1">Rating</label>
+            <div class="flex gap-2" id="star-rating">
+              <button type="button" data-value="1" class="star-btn text-cream-300 hover:text-orange-500 transition text-2xl">★</button>
+              <button type="button" data-value="2" class="star-btn text-cream-300 hover:text-orange-500 transition text-2xl">★</button>
+              <button type="button" data-value="3" class="star-btn text-cream-300 hover:text-orange-500 transition text-2xl">★</button>
+              <button type="button" data-value="4" class="star-btn text-cream-300 hover:text-orange-500 transition text-2xl">★</button>
+              <button type="button" data-value="5" class="star-btn text-cream-300 hover:text-orange-500 transition text-2xl">★</button>
+            </div>
+            <input type="hidden" id="review-rating" value="5" required>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-espresso-800 mb-1">Your Review</label>
+            <textarea id="review-comment" rows="4" required class="w-full px-4 py-2.5 rounded-xl border border-cream-300 focus:border-orange-600 focus:ring-2 focus:ring-orange-600/20 outline-none transition bg-cream-50 resize-none" placeholder="Tell us about your visit..."></textarea>
+          </div>
+          <button type="submit" id="review-submit-btn" class="w-full bg-orange-600 text-white py-3 rounded-xl font-semibold hover:bg-orange-700 transition shadow-md flex items-center justify-center gap-2">
+            <span>Submit Review</span>
+            <svg id="review-spinner" class="w-4 h-4 animate-spin hidden" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+          </button>
+          <p id="review-error" class="text-red-600 text-sm hidden text-center"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+  <!-- Locations -->
+  <section id="locations" class="py-24 bg-cream-100">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="text-center mb-16">
+        <p class="text-cream-600 text-sm tracking-[0.2em] uppercase font-medium mb-3">Find Us</p>
+        <h2 class="font-display text-4xl md:text-5xl text-espresso-900 font-medium">Two Spots, Same <span class="italic text-cream-600">Soul</span></h2>
+      </div>
+      <div class="grid md:grid-cols-2 gap-8">
+        <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-cream-200">
+          <div class="aspect-video bg-gray-200"><img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=800&q=80" alt="Downtown location" class="w-full h-full object-cover"></div>
+          <div class="p-8">
+            <h3 class="font-display text-2xl text-espresso-900 mb-2">Buzz Cafe Outlet - 1</h3>
+            <p class="text-cream-600 mb-4">Near to thromde office</p>
+            <div class="flex items-center gap-6 text-sm text-espresso-700">
+              <span class="flex items-center gap-2"><svg class="w-4 h-4 text-cream-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>9AM — 10PM</span>
+              <span class="flex items-center gap-2"><svg class="w-4 h-4 text-cream-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>555-0101</span>
+            </div>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-cream-200">
+          <div class="aspect-video bg-gray-200"><img src="https://images.unsplash.com/photo-1559925393-8be0ec4767c8?w=800&q=80" alt="Mall location" class="w-full h-full object-cover"></div>
+          <div class="p-8">
+            <h3 class="font-display text-2xl text-espresso-900 mb-2">Buzz Cafe Outlet - 2</h3>
+            <p class="text-cream-600 mb-4">Near Pedestrina Terminal</p>
+            <div class="flex items-center gap-6 text-sm text-espresso-700">
+              <span class="flex items-center gap-2"><svg class="w-4 h-4 text-cream-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>8AM — 11PM</span>
+              <span class="flex items-center gap-2"><svg class="w-4 h-4 text-cream-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>555-0102</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-espresso-900 text-cream-300">
+
+    <!-- Main Footer -->
+    <div class="max-w-7xl mx-auto px-6 py-14">
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-8">
+
+        <!-- Brand -->
+        <div class="lg:col-span-1">
+          <div class="flex items-center gap-3 mb-4">
+            <img src="image/logo.svg" alt="Buzz Cafe" class="h-10 w-auto">
+            <h3 class="font-display text-2xl text-cream-100">Buzz Cafe</h3>
+          </div>
+          <p class="text-sm text-cream-400 leading-relaxed mb-5">
+            Artisan coffee, handcrafted meals, fresh bakes, and warm moments served daily.
+          </p>
+          <div class="flex items-center gap-3">
+            <a href="https://facebook.com/yourcafe" target="_blank" class="w-9 h-9 rounded-full bg-espresso-800 hover:bg-cream-600 hover:text-espresso-900 transition flex items-center justify-center">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+              </svg>
+            </a>
+            <a href="https://instagram.com/yourcafe" target="_blank" class="w-9 h-9 rounded-full bg-espresso-800 hover:bg-cream-600 hover:text-espresso-900 transition flex items-center justify-center">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zm0 10.162a3.999 3.999 0 110-7.998 3.999 3.999 0 010 7.998zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div>
+          <h4 class="text-cream-100 font-semibold text-sm tracking-wide uppercase mb-4">Quick Links</h4>
+          <ul class="space-y-2.5 text-sm text-cream-400">
+            <li><a href="index.html" class="hover:text-cream-100 transition">Home</a></li>
+            <li><a href="menu.html" class="hover:text-cream-100 transition">Menu</a></li>
+            <li><a href="order.html" class="hover:text-cream-100 transition">Order Online</a></li>
+            <li><a href="track.html" class="hover:text-cream-100 transition">Track Order</a></li>
+          </ul>
+        </div>
+
+        <!-- Contact -->
+        <div>
+          <h4 class="text-cream-100 font-semibold text-sm tracking-wide uppercase mb-4">Contact</h4>
+          <ul class="space-y-2.5 text-sm text-cream-400">
+            <li class="flex items-start gap-2">
+              <svg class="w-4 h-4 text-cream-500 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <span>Samdrup Lam, Phuentsholing</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <svg class="w-4 h-4 text-cream-500 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+              <span>+975 1730 7970</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <svg class="w-4 h-4 text-cream-500 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span>Open Daily • 10AM — 9PM</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Map -->
+        <div>
+          <h4 class="text-cream-100 font-semibold text-sm tracking-wide uppercase mb-4">Find Us</h4>
+          <div class="rounded-xl overflow-hidden border border-espresso-700 h-36">
+            <iframe
+              src="https://maps.google.com/maps?q=26.8586267,89.3854363&z=15&output=embed"
+              width="100%"
+              height="100%"
+              style="border:0;"
+              allowfullscreen=""
+              loading="lazy">
+            </iframe>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Bottom Bar -->
+    <div class="border-t border-espresso-800">
+      <div class="max-w-7xl mx-auto px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-3 text-sm text-cream-500">
+        <p>© 2026 Buzz Cafe. All rights reserved.</p>
+        <div class="flex items-center gap-5">
+          <a href="#" class="hover:text-cream-300 transition">Privacy</a>
+          <a href="#" class="hover:text-cream-300 transition">Terms</a>
+        </div>
+      </div>
+    </div>
+
+  </footer>
+
+  <!-- Sticky Mobile Order Button -->
+  <div id="sticky-order" class="sticky-order bg-white border-t border-cream-200 p-4 md:hidden">
+    <a href="order.html" class="block w-full bg-espresso-800 text-cream-100 text-center py-4 rounded-xl font-semibold tracking-wide text-sm">Order Now — Skip the Line</a>
+  </div>
+
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ <script type="module" src="/assets/js/index.js"></script>
+</body>
+</html>
